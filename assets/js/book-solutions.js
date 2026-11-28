@@ -47,5 +47,18 @@ const questionImage=await uploadImage('question_image_file',f.get('question_imag
 let o={class_level:+f.get('class_level'),medium:f.get('medium'),chapter_number:+f.get('chapter_number'),chapter_title:f.get('chapter_title').trim(),exercise_number:f.get('exercise_number').trim(),question_number:+f.get('question_number'),question_type:f.get('question_type')||'general',marks:f.get('marks')===''?null:+f.get('marks'),sort_order:+f.get('sort_order')||+f.get('question_number'),question_html:f.get('question_html'),solution_html:f.get('solution_html'),question_image_url:questionImage,solution_image_url:solutionImage,question_table_html:f.get('question_table_html')||null,solution_table_html:f.get('solution_table_html')||null,is_published:f.get('is_published')==='true'};
 let {error}=await sb.from('textbook_solutions').update(o).eq('id',r.id);if(error)throw error;$('bsEditor').innerHTML='';await loadQuestions();msg('bsManagerStatus','प्रश्न सफलतापूर्वक अपडेट हुआ। चित्र भी Storage में सेव हुए।');
 }catch(err){msg('bsManagerStatus','Save असफल: '+(err.message||err),true);}finally{saveBtn.disabled=false;}};}
+
+$('bsCopyFinalCsvRules')?.addEventListener('click',async()=>{
+ const field=$('bsFinalCsvRulesText'); const status=$('bsCopyFinalCsvRulesStatus');
+ try{
+  await navigator.clipboard.writeText(field.value);
+  status.textContent='नियम कॉपी हो गए। अब ChatGPT में Paste करें।';
+ }catch(e){
+  field.focus();field.select();
+  const ok=document.execCommand('copy');
+  status.textContent=ok?'नियम कॉपी हो गए। अब ChatGPT में Paste करें।':'Textarea select है—Ctrl+C दबाकर कॉपी करें।';
+ }
+});
+
 document.addEventListener('DOMContentLoaded',()=>{loadHistory();loadQuestions();});
 })();
