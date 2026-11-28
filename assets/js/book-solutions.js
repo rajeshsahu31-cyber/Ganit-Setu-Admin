@@ -48,6 +48,25 @@ let o={class_level:+f.get('class_level'),medium:f.get('medium'),chapter_number:+
 let {error}=await sb.from('textbook_solutions').update(o).eq('id',r.id);if(error)throw error;$('bsEditor').innerHTML='';await loadQuestions();msg('bsManagerStatus','प्रश्न सफलतापूर्वक अपडेट हुआ। चित्र भी Storage में सेव हुए।');
 }catch(err){msg('bsManagerStatus','Save असफल: '+(err.message||err),true);}finally{saveBtn.disabled=false;}};}
 
+const BS_FINAL_CSV_RULES_DEFAULT = "GANIT SETU – FINAL CSV RULES (सभी कक्षाओं/अध्यायों/अभ्यासों और HI/EN के लिए)\n\n1. पुस्तक का एक मूल प्रश्न = CSV की एक Row। उसी प्रश्न के सभी उपप्रश्न (i), (ii), (iii)... question_html में एक साथ रहें और उनके हल solution_html में उसी क्रम में रहें।\n2. question_number में केवल पुस्तक का मूल पूर्णांक क्रमांक (1, 2, 3...) लिखें। 1(i), 1(ii) या कृत्रिम बढ़े हुए क्रमांक न बनाएं। प्रश्नावली/Exercise बदलने पर पुस्तक के अनुसार क्रमांक फिर शुरू हो सकता है।\n3. प्रश्न, उपप्रश्न, प्रश्न संख्या और उनका क्रम मूल पुस्तक/PDF से हूबहू मिलाएं। अनुमान से उपप्रश्न समूह न बनाएं और दोहराए हुए प्रश्नों को नया क्रमांक न दें।\n4. हर प्रश्न का हल किताब जैसी क्रमवार शैली में लिखें: ‘हल:’ से शुरुआत; आवश्यकतानुसार दिया है/माना है; सूत्र; हर गणितीय परिवर्तन और गणना अलग पंक्ति में; बीच के चरण न छोड़ें; जरूरत पर ⇒ और ∴; अंत में स्पष्ट निष्कर्ष और अंतिम उत्तर को बॉक्स में दिखाएं।\n5. गणितीय अभिव्यक्तियां सही रूप में लिखें: भिन्न, घात, वर्गमूल, समीकरण, कोष्ठक और इकाइयां स्पष्ट हों। लंबे हल को एक ही पैराग्राफ में न लिखें। मोबाइल पर भी प्रत्येक चरण पढ़ने योग्य हो।\n6. उपप्रश्नों के हल अलग-अलग पहचान के साथ दिखाएं, जैसे हल (i), हल (ii), और प्रश्न के उपभागों का क्रम समाधान में भी वही रहे।\n7. solution_html में पूरा पढ़ने योग्य step-by-step हल दें। solution_steps_json में भी क्रमबद्ध चरण दें; दोनों में गणितीय क्रम और निष्कर्ष मेल खाने चाहिए। केवल अंतिम उत्तर पर्याप्त नहीं है।\n8. हिंदी रिकॉर्ड में medium=hi और English रिकॉर्ड में medium=en रखें। दोनों भाषाओं में प्रश्न, चरण और निष्कर्ष पूर्ण हों; केवल अनुवादित प्रश्न और अधूरा हल न दें।\n9. is_published खाली हो तो true रखें (जब तक स्पष्ट रूप से unpublished न रखना हो)। चित्र/सारणी न हो तो संबंधित कॉलम खाली रखें।\n10. Upload से पहले जांचें: Duplicate key (class_level + medium + chapter_number + exercise_number + question_number) न हो; मूल प्रश्न क्रमांक सही हों; हर मूल प्रश्न की एक ही Row हो; सभी उपप्रश्न और हल उसी Row में हों; हल के चरण पूरे और क्रम में हों; हिंदी/English और गणितीय सामग्री सही हो।\n\n11. उपप्रश्नवार हल और Student Panel Display Rule:\n   a. एक मूल प्रश्न की एक ही CSV Row रहेगी। question_number में पुस्तक का वही मूल पूर्णांक क्रमांक रहेगा।\n   b. question_html में पूरा मूल प्रश्न और उसके सभी उपप्रश्न उसी पुस्तक-क्रम में एक साथ रहें।\n   c. solution_html में प्रत्येक उपप्रश्न का पूरा हल अलग पहचान के साथ लिखें: हल (i), हल (ii), हल (iii)...। हर हल में सभी गणितीय चरण और निष्कर्ष हों।\n   d. solution_steps_json में भी हर उपप्रश्न की पहचान स्पष्ट हो और उसके चरण उसी उपप्रश्न के अंतर्गत क्रम में हों। उदाहरण: [{\"subquestion\":\"i\",\"steps\":[...]},{\"subquestion\":\"ii\",\"steps\":[...]}]।\n   e. Student Panel में प्रत्येक उपप्रश्न का अलग पेज बनेगा। हर ऐसे पेज पर पूरा मूल प्रश्न दोबारा दिखेगा और उसके नीचे केवल उसी उपप्रश्न का हल दिखेगा।\n   f. यदि मूल प्रश्न क्रमांक 1 के आठ उपप्रश्न हैं, तो आठ अलग पेज बनेंगे; सभी पेज पर प्रश्न क्रमांक 1 ही रहेगा। (i), (ii), (iii) उपप्रश्न पहचान हैं, नए प्रश्न क्रमांक नहीं।\n   g. जिस मूल प्रश्न में उपप्रश्न नहीं हैं, उसका पूरा प्रश्न और पूरा हल एक ही पेज पर दिखेगा।\n   h. यही नियम सभी कक्षाओं, अध्यायों, प्रश्नावलियों और HI/EN दोनों माध्यमों पर लागू होगा।\n\nIMPORTANT: Admin Panel में इन नियमों को पढ़कर CSV तैयार करें। ChatGPT को CSV बनाने/सुधारने का काम देते समय इस पूरे नियम-पत्र को कॉपी करके भेजें।";
+const BS_FINAL_CSV_RULES_STORAGE_KEY = 'ganit_setu_final_csv_rules_v2';
+function loadFinalCsvRules(){
+ const field=$('bsFinalCsvRulesText');if(!field)return;
+ try{const saved=localStorage.getItem(BS_FINAL_CSV_RULES_STORAGE_KEY);if(saved!==null)field.value=saved;else field.value=BS_FINAL_CSV_RULES_DEFAULT;}
+ catch(e){field.value=BS_FINAL_CSV_RULES_DEFAULT;}
+}
+$('bsSaveFinalCsvRules')?.addEventListener('click',()=>{
+ const field=$('bsFinalCsvRulesText');const status=$('bsCopyFinalCsvRulesStatus');if(!field)return;
+ try{localStorage.setItem(BS_FINAL_CSV_RULES_STORAGE_KEY,field.value);status.textContent='नियम इस ब्राउज़र में Save हो गए।';}
+ catch(e){status.textContent='Save नहीं हो सके। ब्राउज़र की local storage अनुमति जाँचें।';}
+});
+$('bsResetFinalCsvRules')?.addEventListener('click',()=>{
+ const field=$('bsFinalCsvRulesText');const status=$('bsCopyFinalCsvRulesStatus');if(!field)return;
+ if(!confirm('क्या आप अपने बदलाव हटाकर मूल GANIT SETU नियम वापस लाना चाहते हैं?'))return;
+ field.value=BS_FINAL_CSV_RULES_DEFAULT;
+ try{localStorage.setItem(BS_FINAL_CSV_RULES_STORAGE_KEY,BS_FINAL_CSV_RULES_DEFAULT);status.textContent='मूल नियम वापस आ गए और Save हो गए।';}
+ catch(e){status.textContent='मूल नियम दिख रहे हैं, लेकिन Save नहीं हो सके।';}
+});
 $('bsCopyFinalCsvRules')?.addEventListener('click',async()=>{
  const field=$('bsFinalCsvRulesText'); const status=$('bsCopyFinalCsvRulesStatus');
  try{
@@ -59,6 +78,7 @@ $('bsCopyFinalCsvRules')?.addEventListener('click',async()=>{
   status.textContent=ok?'नियम कॉपी हो गए। अब ChatGPT में Paste करें।':'Textarea select है—Ctrl+C दबाकर कॉपी करें।';
  }
 });
+loadFinalCsvRules();
 
 document.addEventListener('DOMContentLoaded',()=>{loadHistory();loadQuestions();});
 })();
