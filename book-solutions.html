@@ -4,7 +4,7 @@
 <section class="bs-box" id="bsFinalCsvRules" style="border:2px solid #2563eb;background:#f8fbff">
 <h2>📌 GANIT SETU – FINAL CSV RULES (सभी CSV के लिए)</h2>
 <p class="bs-help">CSV तैयार करने से पहले ये नियम पढ़ें। ChatGPT को CSV बनाने या सुधारने के लिए देते समय नीचे का पूरा नियम-पत्र कॉपी करके भेजें।</p>
-<textarea id="bsFinalCsvRulesText" readonly rows="18" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #b8c7dc;border-radius:8px;line-height:1.65;font-size:14px;white-space:pre-wrap;">GANIT SETU – FINAL CSV RULES (सभी कक्षाओं/अध्यायों/अभ्यासों और HI/EN के लिए)
+<textarea id="bsFinalCsvRulesText" rows="30" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #b8c7dc;border-radius:8px;line-height:1.65;font-size:14px;white-space:pre-wrap;">GANIT SETU – FINAL CSV RULES (सभी कक्षाओं/अध्यायों/अभ्यासों और HI/EN के लिए)
 
 1. पुस्तक का एक मूल प्रश्न = CSV की एक Row। उसी प्रश्न के सभी उपप्रश्न (i), (ii), (iii)... question_html में एक साथ रहें और उनके हल solution_html में उसी क्रम में रहें।
 2. question_number में केवल पुस्तक का मूल पूर्णांक क्रमांक (1, 2, 3...) लिखें। 1(i), 1(ii) या कृत्रिम बढ़े हुए क्रमांक न बनाएं। प्रश्नावली/Exercise बदलने पर पुस्तक के अनुसार क्रमांक फिर शुरू हो सकता है।
@@ -17,8 +17,18 @@
 9. is_published खाली हो तो true रखें (जब तक स्पष्ट रूप से unpublished न रखना हो)। चित्र/सारणी न हो तो संबंधित कॉलम खाली रखें।
 10. Upload से पहले जांचें: Duplicate key (class_level + medium + chapter_number + exercise_number + question_number) न हो; मूल प्रश्न क्रमांक सही हों; हर मूल प्रश्न की एक ही Row हो; सभी उपप्रश्न और हल उसी Row में हों; हल के चरण पूरे और क्रम में हों; हिंदी/English और गणितीय सामग्री सही हो।
 
+11. उपप्रश्नवार हल और Student Panel Display Rule:
+   a. एक मूल प्रश्न की एक ही CSV Row रहेगी। question_number में पुस्तक का वही मूल पूर्णांक क्रमांक रहेगा।
+   b. question_html में पूरा मूल प्रश्न और उसके सभी उपप्रश्न उसी पुस्तक-क्रम में एक साथ रहें।
+   c. solution_html में प्रत्येक उपप्रश्न का पूरा हल अलग पहचान के साथ लिखें: हल (i), हल (ii), हल (iii)...। हर हल में सभी गणितीय चरण और निष्कर्ष हों।
+   d. solution_steps_json में भी हर उपप्रश्न की पहचान स्पष्ट हो और उसके चरण उसी उपप्रश्न के अंतर्गत क्रम में हों। उदाहरण: [{"subquestion":"i","steps":[...]},{"subquestion":"ii","steps":[...]}]।
+   e. Student Panel में प्रत्येक उपप्रश्न का अलग पेज बनेगा। हर ऐसे पेज पर पूरा मूल प्रश्न दोबारा दिखेगा और उसके नीचे केवल उसी उपप्रश्न का हल दिखेगा।
+   f. यदि मूल प्रश्न क्रमांक 1 के आठ उपप्रश्न हैं, तो आठ अलग पेज बनेंगे; सभी पेज पर प्रश्न क्रमांक 1 ही रहेगा। (i), (ii), (iii) उपप्रश्न पहचान हैं, नए प्रश्न क्रमांक नहीं।
+   g. जिस मूल प्रश्न में उपप्रश्न नहीं हैं, उसका पूरा प्रश्न और पूरा हल एक ही पेज पर दिखेगा।
+   h. यही नियम सभी कक्षाओं, अध्यायों, प्रश्नावलियों और HI/EN दोनों माध्यमों पर लागू होगा।
+
 IMPORTANT: Admin Panel में इन नियमों को पढ़कर CSV तैयार करें। ChatGPT को CSV बनाने/सुधारने का काम देते समय इस पूरे नियम-पत्र को कॉपी करके भेजें।</textarea>
-<div class="bs-actions" style="margin-top:10px"><button class="bs-btn" type="button" id="bsCopyFinalCsvRules">📋 पूरे नियम कॉपी करें</button><span id="bsCopyFinalCsvRulesStatus" class="muted" aria-live="polite"></span></div>
+<div class="bs-actions" style="margin-top:10px;flex-wrap:wrap"><button class="bs-btn" type="button" id="bsSaveFinalCsvRules">💾 नियम Save करें</button><button class="bs-btn" type="button" id="bsCopyFinalCsvRules">📋 पूरे नियम कॉपी करें</button><button class="bs-btn" type="button" id="bsResetFinalCsvRules">↩ मूल नियम वापस लाएं</button><span id="bsCopyFinalCsvRulesStatus" class="muted" aria-live="polite"></span></div><p class="bs-help">नियम बदलने के बाद “नियम Save करें” दबाएं। सेव किए गए नियम इसी ब्राउज़र और डिवाइस पर अगली बार भी उपलब्ध रहेंगे।
 </section>
 <section class="bs-box"><h2>CSV Upload History</h2><p class="muted">जितनी CSV अपलोड होंगी, सभी यहाँ दिखाई देंगी। किसी CSV को डाउनलोड या History से Delete कर सकते हैं। CSV History Delete करने से प्रश्नों का डेटा Delete नहीं होगा।</p><div class="bs-actions"><button class="bs-btn bs-secondary" id="bsHistoryRefresh">↻ Refresh</button><button class="bs-btn bs-secondary" id="bsDownloadAll">⬇ सभी CSV ZIP में डाउनलोड करें</button></div><div id="bsHistoryStatus" class="bs-status">History लोड हो रही है…</div><div class="bs-table"><table><thead><tr><th>#</th><th>CSV फाइल</th><th>अपलोड तारीख</th><th>कुल</th><th>सफल</th><th>Failed</th><th>Action</th></tr></thead><tbody id="bsHistoryRows"></tbody></table></div></section>
 <section class="bs-box"><h2>प्रश्न एवं हल प्रबंधन</h2><p class="muted">हर प्रश्न को अलग से खोलकर Edit, Publish / Unpublish या Delete कर सकते हैं।</p><div class="bs-grid"><div><label>खोजें</label><input id="bsSearch" placeholder="प्रश्न / अध्याय / अभ्यास"></div><div><label>कक्षा</label><select id="bsFilterClass"><option value="">सभी</option><option value="9">कक्षा 9</option><option value="10">कक्षा 10</option></select></div><div><label>माध्यम</label><select id="bsFilterMedium"><option value="">सभी माध्यम</option><option value="hi">हिंदी</option><option value="en">English</option></select></div><div><label>अध्याय</label><input id="bsFilterChapter" type="number" min="1" placeholder="सभी"></div><div><label>प्रश्नावली</label><input id="bsFilterExercise" placeholder="जैसे 1.1"></div></div><div class="bs-actions" style="margin:12px 0"><button class="bs-btn bs-secondary" id="bsQuestionsRefresh">↻ प्रश्न Refresh</button></div><div id="bsManagerStatus" class="bs-status">प्रश्न लोड हो रहे हैं…</div><div class="bs-table"><table><thead><tr><th>कक्षा</th><th>माध्यम</th><th>अध्याय</th><th>प्रश्नावली</th><th>प्रश्न नं.</th><th>प्रश्न</th><th>स्थिति</th><th>Action</th></tr></thead><tbody id="bsQuestionRows"></tbody></table></div><div id="bsEditor"></div></section></main>
