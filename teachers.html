@@ -14,7 +14,7 @@
 .teacher-table,
 .teacher-row{
   display:grid;
-  grid-template-columns:110px 1.2fr 130px 1.4fr 130px 100px;
+  grid-template-columns:100px 1.1fr 110px 1.2fr 110px 85px 1.4fr 130px;
   gap:12px;
   align-items:center;
 }
@@ -73,6 +73,14 @@
 
 }
 
+
+.live-gmail-input{width:100%;min-width:0}
+.live-save-btn{width:100%}
+@media(max-width:850px){
+  .teacher-row{grid-template-columns:1fr;gap:8px}
+  .teacher-row>span{overflow-wrap:anywhere}
+  .live-gmail-input{max-width:100%}
+}
 </style>
 
 </head>
@@ -98,8 +106,13 @@
   <h1>सभी शिक्षक</h1>
 
   <p class="muted">
-    Supabase में पंजीकृत शिक्षकों की लाइव सूची
+    Supabase में पंजीकृत शिक्षकों की सूची और LIVE CLASS अनुमति
   </p>
+
+  <div class="success-box" style="margin:14px 0">
+    यहाँ शिक्षक की Google/Gmail ID दर्ज करें और Admin की अनुमति से LIVE सुविधा चालू या बंद करें।
+    केवल अधिकृत Admin ही यह जानकारी बदल सकता है। Google OAuth कनेक्शन अलग चरण में जोड़ा जाएगा।
+  </div>
 
 
   <input
@@ -129,6 +142,8 @@
       <span>विद्यालय</span>
       <span>DISE Code</span>
       <span>स्थिति</span>
+      <span>शिक्षक की Gmail ID</span>
+      <span>LIVE अनुमति</span>
 
     </div>
 
@@ -153,7 +168,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="assets/js/teachers.js?v=20260830"></script>
+<script src="assets/js/teachers.js?v=20261229-live1"></script>
 
 </body>
 
