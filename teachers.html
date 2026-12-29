@@ -57,6 +57,19 @@
   font-size:15px;
 }
 
+.live-oauth-panel{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:16px;flex-wrap:wrap;margin:18px 0;padding:16px;
+  border:1px solid #dfe5ef;border-radius:14px;background:#f8faff;
+}
+.live-oauth-panel p{margin:6px 0 0}
+.live-connect-btn{
+  border:0;border-radius:10px;padding:12px 16px;
+  background:#2155c7;color:#fff;font-weight:700;cursor:pointer;
+}
+.live-connect-btn:disabled{opacity:.6;cursor:wait}
+
+
 @media(max-width:850px){
 
   .table-head{
@@ -114,6 +127,16 @@
     केवल अधिकृत Admin ही यह जानकारी बदल सकता है। Google OAuth कनेक्शन अलग चरण में जोड़ा जाएगा।
   </div>
 
+  <div class="live-oauth-panel">
+    <div>
+      <strong>🎥 GANIT SETU YouTube कनेक्शन</strong>
+      <p id="liveGoogleStatus" class="muted">अभी Google YouTube कनेक्शन की जाँच बाकी है।</p>
+    </div>
+    <button type="button" id="connectLiveGoogle" class="live-connect-btn">
+      Google YouTube कनेक्ट करें
+    </button>
+  </div>
+
 
   <input
     type="text"
@@ -168,7 +191,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="assets/js/teachers.js?v=20261229-live1"></script>
+<script src="assets/js/teachers.js?v=20261229-live-oauth"></script>
 
 </body>
 
