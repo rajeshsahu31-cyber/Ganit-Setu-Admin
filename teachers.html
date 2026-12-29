@@ -14,7 +14,7 @@
 .teacher-table,
 .teacher-row{
   display:grid;
-  grid-template-columns:100px 1.1fr 110px 1.2fr 110px 85px 1.4fr 130px;
+  grid-template-columns:100px 1.1fr 110px 1.2fr 110px 85px 1.4fr 130px 150px;
   gap:12px;
   align-items:center;
 }
@@ -119,12 +119,12 @@
   <h1>सभी शिक्षक</h1>
 
   <p class="muted">
-    Supabase में पंजीकृत शिक्षकों की सूची और LIVE CLASS अनुमति
+    पंजीकृत शिक्षकों की सूची, LIVE अनुमति और गणित मार्गदर्शक चयन
   </p>
 
   <div class="success-box" style="margin:14px 0">
     यहाँ शिक्षक की Google/Gmail ID दर्ज करें और Admin की अनुमति से LIVE सुविधा चालू या बंद करें।
-    केवल अधिकृत Admin ही यह जानकारी बदल सकता है। Google OAuth कनेक्शन अलग चरण में जोड़ा जाएगा।
+    केवल अधिकृत Admin ही यह जानकारी बदल सकता है। Google OAuth कनेक्शन अलग है। मार्गदर्शक शिक्षक बनाने के लिए पहले शिक्षक का Teacher Panel में पंजीकरण होना आवश्यक है।
   </div>
 
   <div class="live-oauth-panel">
@@ -167,6 +167,7 @@
       <span>स्थिति</span>
       <span>शिक्षक की Gmail ID</span>
       <span>LIVE अनुमति</span>
+      <span>गणित मार्गदर्शक</span>
 
     </div>
 
@@ -191,7 +192,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="assets/js/teachers.js?v=20261229-live-oauth-status"></script>
+<script src="assets/js/teachers.js?v=20261229-mentor-management"></script>
 
 </body>
 
