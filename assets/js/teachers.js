@@ -15,6 +15,7 @@ const supabaseClient = window.supabase.createClient(
 
 let allTeachers = [];
 let liveSettingsByTeacher = new Map();
+let liveGoogleConnected = false;
 
 document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("teacherSearch").addEventListener("input", filterTeachers);
@@ -37,6 +38,7 @@ async function verifyAdminAndLoad() {
       throw new Error("इस पेज को खोलने के लिए अधिकृत Admin Supabase खाते से लॉगिन करें।");
     }
 
+    await checkLiveGoogleStatus();
     await loadTeachers();
   } catch (error) {
     console.error("Admin verification error:", error);
@@ -141,7 +143,7 @@ function renderTeachers(teachers) {
             style="padding:9px;font-size:14px"
           >
           <small style="display:block;color:#687489;margin-top:4px">
-            ${settings.google_connected ? "Google जुड़ा हुआ" : "Google अभी कनेक्ट नहीं"}
+            ${liveGoogleConnected ? "आधिकारिक YouTube चैनल Admin अकाउंट से जुड़ा है" : "YouTube चैनल अभी कनेक्ट नहीं है"}
           </small>
         </span>
         <span>
@@ -224,6 +226,35 @@ async function handleTeacherActions(event) {
   } finally {
     button.disabled = false;
     button.textContent = "सेव करें";
+  }
+}
+
+
+async function checkLiveGoogleStatus() {
+  const status = document.getElementById("liveGoogleStatus");
+  const button = document.getElementById("connectLiveGoogle");
+  if (status) status.textContent = "Google YouTube कनेक्शन जाँचा जा रहा है...";
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "ganit-live-oauth-status",
+      { body: {} }
+    );
+    if (error) throw error;
+
+    liveGoogleConnected = data?.connected === true;
+    if (liveGoogleConnected) {
+      const connectedEmail = escapeHtml(data?.email || "अधिकृत Google अकाउंट");
+      if (status) status.textContent = `कनेक्टेड: ${connectedEmail}`;
+      if (button) button.textContent = "Google अकाउंट दोबारा कनेक्ट करें";
+    } else {
+      if (status) status.textContent = "YouTube अकाउंट अभी कनेक्ट नहीं है।";
+      if (button) button.textContent = "Google YouTube कनेक्ट करें";
+    }
+  } catch (error) {
+    console.error("Live Google status check error:", error);
+    if (status) status.textContent = "कनेक्शन की स्थिति नहीं मिल सकी। पेज रिफ्रेश करके फिर जाँचें।";
+    if (button) button.textContent = "Google कनेक्शन जाँचें / जोड़ें";
   }
 }
 
