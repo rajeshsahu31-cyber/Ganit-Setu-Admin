@@ -19,6 +19,8 @@ let liveSettingsByTeacher = new Map();
 document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("teacherSearch").addEventListener("input", filterTeachers);
   document.getElementById("teacherList").addEventListener("click", handleTeacherActions);
+  document.getElementById("connectLiveGoogle")
+    ?.addEventListener("click", connectLiveGoogle);
   await verifyAdminAndLoad();
 });
 
@@ -222,6 +224,47 @@ async function handleTeacherActions(event) {
   } finally {
     button.disabled = false;
     button.textContent = "सेव करें";
+  }
+}
+
+async function connectLiveGoogle() {
+  const button = document.getElementById("connectLiveGoogle");
+  const status = document.getElementById("liveGoogleStatus");
+  if (!button) return;
+
+  button.disabled = true;
+  button.textContent = "Google पेज खोला जा रहा है...";
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+
+    const email = String(userData?.user?.email || "").trim().toLowerCase();
+    if (email !== ADMIN_EMAIL) {
+      throw new Error("केवल अधिकृत Admin Google YouTube कनेक्शन कर सकता है।");
+    }
+
+    const { data, error } = await supabaseClient.functions.invoke(
+      "ganit-live-oauth-start",
+      { body: {} }
+    );
+    if (error) throw error;
+
+    if (!data?.url ||
+        !String(data.url).startsWith("https://accounts.google.com/")) {
+      throw new Error(data?.error || "Google अनुमति URL प्राप्त नहीं हुआ।");
+    }
+
+    if (status) status.textContent = "Google अनुमति पेज पर भेजा जा रहा है...";
+    window.location.assign(data.url);
+  } catch (error) {
+    console.error("Live Google OAuth start error:", error);
+    if (status) status.textContent =
+      error.message || "Google कनेक्शन शुरू नहीं हो सका।";
+    alert(error.message || "Google कनेक्शन शुरू नहीं हो सका।");
+    button.disabled = false;
+    button.textContent = "Google YouTube कनेक्ट करें";
   }
 }
 
