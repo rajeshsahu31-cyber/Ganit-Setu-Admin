@@ -16,6 +16,7 @@ const supabaseClient = window.supabase.createClient(
 let allTeachers = [];
 let liveSettingsByTeacher = new Map();
 let liveGoogleConnected = false;
+let mentorTeacherIds = new Set();
 
 document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("teacherSearch").addEventListener("input", filterTeachers);
@@ -55,7 +56,7 @@ async function loadTeachers() {
   teacherList.innerHTML = '<div class="loading-box">⏳ शिक्षकों की जानकारी लोड हो रही है...</div>';
 
   try {
-    const [teachersResult, settingsResult] = await Promise.all([
+    const [teachersResult, settingsResult, mentorsResult] = await Promise.all([
       supabaseClient.from("teachers").select(`
         id, teacher_number, teacher_id, full_name, mobile,
         school_name, school_dise_code, district, block, state,
@@ -63,12 +64,15 @@ async function loadTeachers() {
       `).order("teacher_number", { ascending: true }),
       supabaseClient.from("live_teacher_settings").select(
         "teacher_id, gmail, is_live_enabled, google_connected"
-      )
+      ),
+      supabaseClient.from("math_mentor_teachers").select("teacher_id,is_active")
     ]);
 
     if (teachersResult.error) throw teachersResult.error;
     if (settingsResult.error) throw settingsResult.error;
+    if (mentorsResult.error) throw mentorsResult.error;
 
+    mentorTeacherIds = new Set((mentorsResult.data || []).filter(row => row.is_active).map(row => row.teacher_id));
     allTeachers = teachersResult.data || [];
     liveSettingsByTeacher = new Map(
       (settingsResult.data || []).map(row => [row.teacher_id, row])
@@ -164,11 +168,22 @@ function renderTeachers(teachers) {
             style="margin-top:9px;padding:8px 11px"
           >सेव करें</button>
         </span>
+        <span>
+          <button type="button" class="small-btn mentor-toggle-btn" data-teacher-id="${escapeHtml(teacher.id)}" data-active="${mentorTeacherIds.has(teacher.id) ? "true" : "false"}" style="width:100%;padding:9px 10px;background:${mentorTeacherIds.has(teacher.id) ? "#64748b" : "#16803c"}">
+            ${mentorTeacherIds.has(teacher.id) ? "मार्गदर्शक से हटाएँ" : "मार्गदर्शक बनाएँ"}
+          </button>
+          <small style="display:block;color:#687489;margin-top:5px">${mentorTeacherIds.has(teacher.id) ? "मार्गदर्शक पेज पर सक्रिय" : "अभी सामान्य शिक्षक"}</small>
+        </span>
       </div>`;
   }).join("");
 }
 
 async function handleTeacherActions(event) {
+  const mentorButton = event.target.closest(".mentor-toggle-btn");
+  if (mentorButton) {
+    await toggleMathMentor(mentorButton);
+    return;
+  }
   const button = event.target.closest(".live-save-btn");
   if (!button) return;
 
@@ -229,6 +244,47 @@ async function handleTeacherActions(event) {
   }
 }
 
+
+async function toggleMathMentor(button) {
+  const teacherId = button.dataset.teacherId;
+  const currentlyActive = mentorTeacherIds.has(teacherId);
+  const teacher = allTeachers.find(item => item.id === teacherId);
+  if (!teacher) return;
+  const actionText = currentlyActive ? "गणित मार्गदर्शक सूची से हटाएँ" : "गणित मार्गदर्शक बनाएँ";
+  if (!confirm(`क्या ${teacher.full_name || "इस शिक्षक"} को ${actionText}?`)) return;
+  button.disabled = true;
+  const oldText = button.textContent;
+  button.textContent = "सेव हो रहा है...";
+  try {
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    if (String(userData?.user?.email || "").toLowerCase() !== ADMIN_EMAIL) {
+      throw new Error("केवल अधिकृत Admin यह बदलाव कर सकता है।");
+    }
+    if (currentlyActive) {
+      const { error } = await supabaseClient.from("math_mentor_teachers").delete().eq("teacher_id", teacherId);
+      if (error) throw error;
+      mentorTeacherIds.delete(teacherId);
+      alert("शिक्षक को गणित मार्गदर्शक सूची से हटा दिया गया है। Teacher Panel अकाउंट सुरक्षित है।");
+    } else {
+      const { error } = await supabaseClient.from("math_mentor_teachers").upsert({
+        teacher_id: teacherId,
+        is_active: true,
+        display_order: allTeachers.findIndex(item => item.id === teacherId) + 1,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "teacher_id" });
+      if (error) throw error;
+      mentorTeacherIds.add(teacherId);
+      alert("शिक्षक को गणित मार्गदर्शक बना दिया गया है। LIVE अनुमति अलग से नियंत्रित होगी।");
+    }
+    filterTeachers();
+  } catch (error) {
+    console.error("Math mentor update error:", error);
+    alert("बदलाव सेव नहीं हुआ:\n" + (error.message || "Unknown Error"));
+    button.textContent = oldText;
+    button.disabled = false;
+  }
+}
 
 async function checkLiveGoogleStatus() {
   const status = document.getElementById("liveGoogleStatus");
