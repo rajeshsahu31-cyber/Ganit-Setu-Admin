@@ -1,0 +1,16 @@
+(() => {
+ const host=document.getElementById('recordingRows'), status=document.getElementById('recordingStatus'); let all=[];
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const date=v=>v?new Date(v).toLocaleString('hi-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
+ async function invoke(body){const {data,error}=await supabaseClient.functions.invoke('ganit-live-recording-admin',{body});if(error)throw error;if(!data?.success)throw new Error(data?.error||'अनुरोध पूरा नहीं हुआ');return data;}
+ async function load(){
+  status.textContent='रिकॉर्डिंग लोड हो रही हैं...';host.innerHTML='<tr><td colspan="6" class="recording-empty">लोड हो रहा है...</td></tr>';
+  try{const {data:{session}}=await supabaseClient.auth.getSession();if(!session){location.href='index.html';return;}const result=await invoke({action:'admin_list'});all=result.recordings||[];render();status.textContent=`कुल ${all.length} रिकॉर्डिंग`;}
+  catch(e){console.error(e);status.textContent='लोड नहीं हो सका: '+e.message;host.innerHTML=`<tr><td colspan="6" class="recording-empty">${esc(e.message)}</td></tr>`;}
+ }
+ function render(){const q=document.getElementById('searchBox').value.trim().toLowerCase(),cls=document.getElementById('classFilter').value,st=document.getElementById('statusFilter').value;const rows=all.filter(r=>(!q||`${r.teacher_name} ${r.chapter}`.toLowerCase().includes(q))&&(!cls||String(r.class_number)===cls)&&(!st||r.status===st));
+  host.innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(date(r.scheduled_at))}</td><td>${esc(r.teacher_name)}</td><td>कक्षा ${esc(r.class_number)}<br>${esc(r.chapter)}</td><td>${esc(r.status)}</td><td><select data-privacy="${esc(r.youtube_video_id)}"><option value="public" ${r.privacy_status==='public'?'selected':''}>Public</option><option value="unlisted" ${r.privacy_status==='unlisted'?'selected':''}>Unlisted</option><option value="private" ${r.privacy_status==='private'?'selected':''}>Private</option></select><small class="recording-status">${esc(r.privacy_status||'unknown')}</small></td><td><button class="recording-save" data-save="${esc(r.youtube_video_id)}">सेव करें</button> <a href="https://www.youtube.com/watch?v=${encodeURIComponent(r.youtube_video_id)}" target="_blank" rel="noopener">YouTube</a></td></tr>`).join(''):'<tr><td colspan="6" class="recording-empty">कोई रिकॉर्डिंग नहीं मिली।</td></tr>';
+  host.querySelectorAll('[data-save]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.save,select=host.querySelector(`[data-privacy="${CSS.escape(id)}"]`);btn.disabled=true;btn.textContent='सेव...';try{const result=await invoke({action:'update_privacy',video_id:id,privacy_status:select.value});const row=all.find(x=>x.youtube_video_id===id);if(row)row.privacy_status=result.privacy_status;btn.textContent='सफल ✓';setTimeout(()=>{btn.textContent='सेव करें';btn.disabled=false;},1400);}catch(e){alert('Privacy नहीं बदली जा सकी: '+e.message);btn.textContent='सेव करें';btn.disabled=false;}}));
+ }
+ ['searchBox','classFilter','statusFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='searchBox'?'input':'change',render));document.getElementById('refreshBtn').addEventListener('click',load);load();
+})();
